@@ -417,9 +417,29 @@ def test_json_contract() -> None:
         _single_update_finding(report)
 
 
+def run_property_suites_and_mirror() -> None:
+    """2026-12-03 權威一節（首席工程師四條）：性質測試＋正本／副本一致，提交前就擋。"""
+    here = Path(__file__).resolve().parent
+    suites = [
+        [sys.executable, str(here / "cleanup_scan.py"), "--selftest"],
+        [sys.executable, str(here / "cleanup_scan_regression.py"), "--cases", "30"],
+        [sys.executable, str(here / "skill_mirror_regression.py"), "--cases", "10"],
+    ]
+    if (here / "skill_mirror.json").is_file():  # 私人設定才有；公開版沒有副本要管
+        suites.append([sys.executable, str(here / "skill_mirror.py"), "--check"])
+    for cmd in suites:
+        done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              env={**os.environ, "PYTHONUTF8": "1"}, check=False)
+        if done.returncode != 0:
+            tail = "\n".join((done.stdout + done.stderr).splitlines()[-8:])
+            hint = "（正本改了要先跑 python scripts/skill_mirror.py --write）" if "skill_mirror.py" in cmd[1] and "--check" in cmd else ""
+            raise AssertionError(f"{Path(cmd[1]).name} failed{hint}:\n{tail}")
+
+
 def main() -> int:
     from context_intake import run_self_test as run_intake_self_test
     run_intake_self_test()
+    run_property_suites_and_mirror()
     from exposure_formats_regression import run_self_test as run_formats_self_test
     from sync_boundary_regression import run_self_test as run_sync_boundary_self_test
     run_formats_self_test()

@@ -1,5 +1,21 @@
 # Changelog — code-cleanup-helper
 
+## 2026-12-03 — 首席工程師四條列為最高權威；單一正本；掃描器性質測試
+
+- **權威**：SKILL.md 最上面新增「SpaceX 首席工程師四條」（快 100 倍／刪一半還不壞／修過的 bug 變性質測試／隱含規則寫成自我檢查＋隨機撞），每條對到必跑檢查和過關標準；細節 `references/spacex-authority.md`。跟其他規則衝突時照它。SKILL.md 仍在原本的 3,500 bytes／1,000 tokens 預算內（沒有放寬預算）。
+- **單一正本**：新增 `scripts/skill_mirror.py`（正本 → 副本同步；`--check` 抓副本偷改、多檔、少檔、正本沒同步；副本有改動 `--write` 會拒絕，`--quarantine` 先保存再覆蓋；copy 模式不穿過連結寫入）。`scripts/self_test.py`（Cleanup 和 R&D 都有）在有私人設定時會跑 `--check`，沒同步就紅。
+- **併入語意層掃描器** `scripts/cleanup_scan.py`（D1–D13，原本只在另一份副本），並修 5 個 bug，每個都有性質測試且舊版跑會紅（`.rd/20261203-spacex-authority/red-before-cleanup_scan.log`）：
+  - B1 會往上層讀已退休專案的設定檔、靜默縮小掃描範圍（掃專案根目錄時整個 apps/ 不見）→ 拿掉；要排除就明講 `--exclude`。
+  - B2 只掃前 400 個檔、斷鏈只回前 30 個、規則漂移只回前 15 個、重複只回前 20 個，報告看不出來 → 全部回報；檔數超過上限變成 HIGH，`--max-files 0` 不設上限。
+  - B3 `%20`、中文百分比編碼的連結被誤報斷鏈 → 先解碼。
+  - B4 大小寫不同的連結在 Windows 判成存在、上 GitHub／Mac 才壞 → 一律照大小寫比。
+  - B5 `.py` 檔含 NUL 位元讓整個掃描器當掉 → 當成無法解析的檔照算。
+  - 另外：參數改用 argparse（舊版 `--max-files 50 <目標>` 會把 50 當目標）；新增 `--strict`（有 CRITICAL 就 exit 1）。
+- 掃描器的例子自測原樣搬到 `scripts/cleanup_scan_selftest.py`、拆成四段（本專案長度關卡：檔案 ≤1,000 行、函式 ≤160 行；不加例外）。搬移前後 32 條自測輸出逐行相同；`--selftest` 改用子程序啟動，避免循環相依。
+- 清理：R&D 證據資料夾裡兩包可重建的 npm 快取與套件（約 200 MB）移到資源回收筒；另一端副本不再用目錄連結。
+- **突變檢查** `scripts/mutation_check.py`＋`scripts/mutations.json`：把修正故意拿掉，測試一定要紅；13 個突變全部 KILLED。
+- **公開同步隱私擋法加嚴**（只會變嚴）：多擋名字和私人專案路徑；私人設定 `scripts/skill_mirror.json`、`references/owner-rules.private.md` 不進公開版。
+
 ## Unreleased — Windows file identity compatibility
 
 Build-receipt hashing now compares complete timestamps within each stat API,
