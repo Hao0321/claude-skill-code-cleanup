@@ -50,7 +50,25 @@ def test_router_memory_helpers() -> None:
     assert run_router_migration_self_test()["status"] == "GREEN"
 
 
+def test_mirror_in_sync() -> None:
+    """2026-12-03 單一正本：有私人同步設定時，副本必須和正本一致（沒同步就紅）。"""
+    import subprocess
+    import sys
+    from run_cleanup_gate import resolve_active_cleanup_root
+
+    scripts = resolve_active_cleanup_root() / "scripts"
+    if not (scripts / "skill_mirror.json").is_file():  # 公開版沒有副本要管
+        return
+    done = subprocess.run(
+        [sys.executable, str(scripts / "skill_mirror.py"), "--check", "--only", "run-benchmark-driven-rd"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    if done.returncode != 0:
+        raise AssertionError("mirror out of sync; run code-cleanup-helper scripts/skill_mirror.py --write\n" + done.stdout[-600:])
+
+
 def main() -> int:
+    test_mirror_in_sync()
     test_collision_resistant_ids()
     test_append_only_ledger()
     test_router_memory_helpers()

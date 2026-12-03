@@ -1,0 +1,27 @@
+[
+  {
+    "target": "scripts/skill_mirror.py",
+    "test": ["scripts/skill_mirror_regression.py", "--cases", "15"],
+    "mutants": [
+      {"id": "SM1", "why": "副本被改了不比對雜湊", "old": "        elif actual[rel] != recorded[rel]:\n", "new": "        elif False:\n"},
+      {"id": "SM2", "why": "副本有偷改也照樣覆蓋", "old": "        if not quarantine:\n            raise MirrorError", "new": "        if False:\n            raise MirrorError"},
+      {"id": "SM3", "why": "排除清單失效（.rd 被複製）", "old": "    return any(fnmatch.fnmatch(rel, p) for p in patterns)", "new": "    return False"},
+      {"id": "SM4", "why": "copy 模式不擋連結", "old": "    if is_link(mirror):\n        raise MirrorError", "new": "    if False:\n        raise MirrorError"},
+      {"id": "SM5", "why": "不檢查正本改了沒同步", "old": "        if source.get(rel) != recorded.get(rel):", "new": "        if False:"},
+      {"id": "SM6", "why": "junction 指錯地方不報", "old": "        if os.path.normcase(str(mirror.resolve())) != os.path.normcase(str(canonical.resolve())):", "new": "        if False:"}
+    ]
+  },
+  {
+    "target": "scripts/cleanup_scan.py",
+    "test": ["scripts/cleanup_scan_regression.py", "--cases", "30"],
+    "mutants": [
+      {"id": "CS1", "why": "斷鏈又只回前 30 個", "old": "    return out   # 🐛 B2：舊版只回前 30 個", "new": "    return out[:30]   #"},
+      {"id": "CS2", "why": "截斷不報 HIGH", "old": "    truncated = total > len(files)\n", "new": "    truncated = False\n"},
+      {"id": "CS3", "why": "連結不解碼", "old": "            clean = urllib.parse.unquote(clean)\n", "new": "\n"},
+      {"id": "CS4", "why": "大小寫不比", "old": "        if part not in names:\n            return False", "new": "        if False:\n            return False"},
+      {"id": "CS5", "why": "NUL 位元又讓掃描器當掉", "old": "    except (SyntaxError, ValueError):   # 🐛 B5：", "new": "    except (SyntaxError,):   # "},
+      {"id": "CS6", "why": "--strict 永遠 exit 0", "old": "    if args.strict and rep[\"counts\"].get(\"CRITICAL\", 0):", "new": "    if False:"},
+      {"id": "CS7", "why": "規則漂移又只回前 15 個", "old": "    return out   # 🐛 B2：舊版只回前 15 個", "new": "    return out[:15]   #"}
+    ]
+  }
+]

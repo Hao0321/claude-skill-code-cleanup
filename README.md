@@ -5,7 +5,14 @@
 - `code-cleanup-helper`：read-only repository／Skill／release evaluator。
 - `run-benchmark-driven-rd`：定義可證偽目標、保存 baseline、執行實驗、控制 promotion 與外部變更。
 
-目前版本：**v0.24.0**。
+目前版本：**v0.25.0**。
+
+## v0.25.0 重點
+
+- 兩個 Skill 的 `SKILL.md` 最上面新增「SpaceX 首席工程師四條」權威一節：快 100 倍、刪掉一半程式還不壞、修過的 bug 都變成性質測試、找出隱含規則並以執行時自我檢查＋隨機大量輸入去驗證。每條都對到必跑的檢查與過關標準，跟其他規則衝突時以它為準；細節見 [權威說明](code-cleanup-helper/references/spacex-authority.md)。入口沿用原本的精確 Token 上限，沒有放寬。
+- 重新納入語意層掃描器 `cleanup_scan.py`（重複、命名、長度、斷鏈、版本漂移、規則漂移、孤島、gate 自我認證、裁決沒落地），並修正 5 個問題：上層設定檔會靜默縮小掃描範圍、超過上限的檔案與發現被靜默截斷、百分比編碼連結誤報、大小寫不同的連結只在不分大小寫的系統判成正常、含 NUL 位元的 `.py` 讓掃描中止。每個問題都有隨機性質測試，舊版跑會失敗。新增 `--strict`（有 CRITICAL 就非 0 結束）、`--exclude`（明確排除並列在報告）、`--max-files 0`（不設上限）。
+- 新增 `skill_mirror.py`：同一個 Skill 裝在兩個位置時，只保留一份正本，另一份由腳本產生；檢查副本被直接修改、多檔、少檔與正本未同步，副本有改動時拒絕覆蓋（可選擇先隔離保存）。
+- 新增 `mutation_check.py`：把修正故意拿掉，確認測試一定會失敗；本版 13 個突變全部被測試抓到。這些測試驗證的是 Skill 自身的工具行為，不代表下游專案的品質。
 
 ## v0.24.0 重點
 
@@ -110,6 +117,11 @@ python run-benchmark-driven-rd/scripts/router_quality_corpus.py
 python run-benchmark-driven-rd/scripts/verify_learning_bundle.py
 python code-cleanup-helper/scripts/check_context_budget.py code-cleanup-helper --manifest code-cleanup-helper/profiles/context-budget.json
 python code-cleanup-helper/scripts/check_context_budget.py run-benchmark-driven-rd --manifest run-benchmark-driven-rd/profiles/context-budget.json
+
+# 性質測試（隨機大量輸入，可用 --impl 指定舊版證明修前紅）與突變檢查
+python code-cleanup-helper/scripts/cleanup_scan_regression.py
+python code-cleanup-helper/scripts/skill_mirror_regression.py
+python code-cleanup-helper/scripts/mutation_check.py code-cleanup-helper/scripts/mutations.json
 ```
 
 做隔離的公開包驗證時，讓測試程序不繼承 `CODEX_HOME`，避免意外使用另一份本機 Cleanup provider。上述測試驗證的是 Skill／gate 行為，不代表任何下游產品已經具備 updater 或已公開發布。

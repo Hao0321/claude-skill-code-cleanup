@@ -1,5 +1,13 @@
 # Changelog — run-benchmark-driven-rd
 
+
+## 2026-12-03 — 首席工程師四條列為最高權威
+
+- SKILL.md 最上面新增「SpaceX 首席工程師四條」權威表（R&D 版的必跑與過關標準），細節共用 Cleanup 的 `references/spacex-authority.md`；跟其他規則衝突時照它。
+- 新增硬規則：先做最便宜的實驗／樣張再寫程式、每輪附分數、連 2 輪沒升 1 分就停、每輪有預算；檢查只准變嚴。
+- Contract 與路由壓縮改寫（意思不變），SKILL.md 仍在原本 4,000 bytes／1,000 tokens 預算內。
+- 另一端的副本改由 Cleanup `scripts/skill_mirror.py --write` 產生（不再用目錄連結，避免順著連結刪到正本）；`scripts/self_test.py` 在有私人同步設定時會檢查副本和正本一致。
+
 ## v0.22.0 — scoped reverse analysis and maintainer hardening
 
 Add optional REA discovery and artifact-evidence guidance, a read-only release exposure checker, and typed reverse-analysis routing. The owned Windows JavaScript fixture recovered its static import relationships; native decompilation and resistance to arbitrary reverse engineering remain unmeasured.

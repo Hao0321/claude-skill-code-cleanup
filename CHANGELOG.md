@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.25.0 — chief-engineer authority, property tests and single canonical copy
+
+Both entrypoints now open with a top-priority authority section adapted from a "SpaceX chief engineer" principles list: make it 100× faster, delete half the code without breaking it, turn every fixed bug into a property test, and find implicit rules and prove them (here: runtime self-checks plus large randomized input). Each principle maps to a required command and an acceptance criterion; the full text lives in `code-cleanup-helper/references/spacex-authority.md`. Entry files were rewritten to stay within the existing exact-token budgets; no budget was raised.
+
+Re-add the semantic-layer scanner `cleanup_scan.py` (D1–D13) and fix five defects, each with a seeded property test that fails against the previous scanner: (1) a parent-directory project manifest silently narrowed the scan scope; (2) file collection stopped at 400 files and duplication/link/rule-drift findings were capped at 20/30/15 without saying so — truncation is now a HIGH finding and `--max-files 0` removes the cap; (3) percent-encoded links were reported broken; (4) links differing only in letter case passed on case-insensitive filesystems; (5) a NUL byte in a `.py` file aborted the whole scan. The CLI now uses argparse and adds `--strict` and explicit `--exclude`. Its example self-test moved verbatim to `cleanup_scan_selftest.py` (identical 32-check output) to satisfy the repository's own file/function length gates without an exception.
+
+Add `skill_mirror.py` for keeping one canonical Skill and generated copies: it detects edited, added or missing copy files and unsynced canonical changes, refuses to overwrite local edits unless they are quarantined first, and refuses to write through directory links. Add `mutation_check.py`, which removes each fix on a temporary copy and requires the tests to fail; all 13 mutants are killed. These checks validate the Skills' own tooling, not downstream product quality.
+
 ## v0.24.0 — bounded context lifecycle
 
 Add a source-read-only context intake helper for startup catalogs, explicit task-selected routes and cold resume. Reuse the existing context-budget manifests, retain critical entries, deduplicate shared files, and count complete emitted text with exact `o200k_base` plus an aggregate ceiling. Reject unknown/ambiguous selections, private/link/traversal paths, source drift and budget overflow; unavailable tokenization stays NOT_CHECKED. Compact console summaries avoid dumping full audit receipts by default, and fresh local receipts cannot overwrite existing files.
